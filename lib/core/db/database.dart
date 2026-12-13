@@ -1,9 +1,5 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
+import 'package:drift_flutter/drift_flutter.dart';
 
 import 'tables.dart';
 
@@ -34,8 +30,12 @@ class AppDatabase extends _$AppDatabase {
   }
 }
 
-LazyDatabase _open() => LazyDatabase(() async {
-      final dir = await getApplicationDocumentsDirectory();
-      return NativeDatabase.createInBackground(
-          File(p.join(dir.path, 'fitness.sqlite')));
-    });
+/// Native SQLite on phones/desktop; SQLite compiled to WebAssembly in browsers.
+/// On web, web/sqlite3.wasm and web/drift_worker.js must exist (the CI adds them).
+QueryExecutor _open() => driftDatabase(
+      name: 'fitness',
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+      ),
+    );
