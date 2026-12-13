@@ -11,6 +11,13 @@ class ProfileRepository {
   final String _userId;
   final void Function()? onChanged;
 
+  Future<bool> exists() async {
+    final row = await (_db.select(_db.profiles)
+          ..where((p) => p.userId.equals(_userId) & p.deletedAt.isNull()))
+        .getSingleOrNull();
+    return row != null;
+  }
+
   /// Creates or replaces the profile. bmi/bmr/tdee come from computeEnergyProfile.
   Future<void> saveProfile({
     required double heightCm,
