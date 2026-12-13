@@ -20,7 +20,7 @@ Future<void> main() async {
   final overrides = [databaseProvider.overrideWithValue(db)];
 
   if (url.isNotEmpty && anonKey.isNotEmpty) {
-    await Supabase.initialize(url: url, anonKey: anonKey);
+    await Supabase.initialize(url: url, publishableKey: anonKey);
     final scheduler =
         SyncScheduler(SyncService(db, SupabaseRemote(Supabase.instance.client)))
           ..start();
