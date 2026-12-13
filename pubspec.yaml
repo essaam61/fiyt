@@ -13,11 +13,9 @@ dependencies:
   go_router: ">=14.0.0 <20.0.0"
   supabase_flutter: ">=2.5.0 <3.0.0"
   drift: ">=2.18.0 <3.0.0"
-  path_provider: ^2.1.0
-  path: ^1.9.0
+  drift_flutter: ">=0.2.0 <1.0.0"
   uuid: ">=4.4.0 <5.0.0"
   connectivity_plus: ">=6.0.0 <8.0.0"
-  # When you run on a phone/emulator also run: flutter pub add sqlite3_flutter_libs
 
 dev_dependencies:
   flutter_test:
