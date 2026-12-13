@@ -17,9 +17,59 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
       - run: flutter pub get
       - name: Generate Drift code
-        run: dart run build_runner build --delete-conflicting-outputs
+        run: dart run build_runner build
       - name: Analyze
-        run: flutter analyze
-        continue-on-error: true
+        run: flutter analyze --no-fatal-infos
       - name: Test
         run: flutter test
+
+  build-web:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Generate Drift code
+        run: dart run build_runner build
+      - name: Add the web platform files
+        run: |
+          flutter create . --platforms=web --project-name fitness_app
+          rm -f test/widget_test.dart
+      - name: Download sqlite3.wasm (same version as the sqlite3 package)
+        run: |
+          V=$(awk '/^  sqlite3:$/{f=1} f&&/version:/{gsub(/"/,"",$2); print $2; exit}' pubspec.lock)
+          echo "sqlite3 package version: $V"
+          gh release download "sqlite3-$V" --repo simolus3/sqlite3.dart --pattern sqlite3.wasm --dir web \
+            || {
+              TAG=$(gh release list --repo simolus3/sqlite3.dart --limit 100 --json tagName -q '.[].tagName' | grep -E '^sqlite3-[0-9]' | head -1)
+              echo "Exact tag not found, using $TAG"
+              gh release download "$TAG" --repo simolus3/sqlite3.dart --pattern sqlite3.wasm --dir web
+            }
+          ls -la web/sqlite3.wasm
+      - name: Compile the Drift web worker
+        run: dart compile js -O4 tool/drift_worker.dart -o web/drift_worker.js
+      - name: Build web
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build-web
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
