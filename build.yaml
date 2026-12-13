@@ -1,0 +1,7 @@
+# Store DateTime columns as ISO text so raw SQL (used by sync) matches Supabase timestamps.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          store_date_time_values_as_text: true
