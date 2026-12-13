@@ -37,3 +37,13 @@ final profileRepositoryProvider = Provider((ref) => ProfileRepository(
 
 final homeRepositoryProvider =
     Provider((ref) => HomeRepository(ref.watch(databaseProvider)));
+
+/// True once the user finished onboarding on this device.
+final profileExistsProvider = FutureProvider<bool>((ref) async {
+  final db = ref.watch(databaseProvider);
+  final userId = ref.watch(userIdProvider);
+  final row = await (db.select(db.profiles)
+        ..where((p) => p.userId.equals(userId) & p.deletedAt.isNull()))
+      .getSingleOrNull();
+  return row != null;
+});
