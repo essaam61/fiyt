@@ -25,6 +25,7 @@ class OnboardingRoute extends ConsumerWidget {
           );
           await profile.saveTargets(calories: d.targetKcal);
           await ref.read(weightRepositoryProvider).log(d.weightKg);
+          ref.invalidate(profileExistsProvider);
           if (context.mounted) context.go('/home');
         },
       );
