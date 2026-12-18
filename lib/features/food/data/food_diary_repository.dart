@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../core/db/database.dart';
 import '../../../core/db/stamp.dart';
+import '../domain/meal_slot.dart';
 
 class FoodDiaryRepository {
   FoodDiaryRepository(this._db, this._userId, {this.onChanged});
@@ -144,6 +145,15 @@ class FoodDiaryRepository {
           ..orderBy([(e) => OrderingTerm.asc(e.slotNo)]))
         .watch();
   }
+
+  /// The user's meals (1 to 8). Falls back to the default four until customized.
+  Stream<List<MealSlotInfo>> watchMealSlots() => (_db.select(_db.mealSlots)
+        ..where((s) => s.userId.equals(_userId) & s.deletedAt.isNull())
+        ..orderBy([(s) => OrderingTerm.asc(s.slotNo)]))
+      .watch()
+      .map((rows) => rows.isEmpty
+          ? MealSlotInfo.defaults
+          : [for (final r in rows) MealSlotInfo(r.slotNo, r.name)]);
 
   Future<List<FoodEntry>> _entries(String day, int? slot) {
     final query = _db.select(_db.foodEntries)

@@ -22,4 +22,15 @@ class WaterRepository {
         ));
     onChanged?.call();
   }
+
+  /// Total ml logged on [day], live.
+  Stream<int> watchTotal(DateTime day) => _db
+      .customSelect(
+        'SELECT COALESCE(SUM(ml), 0) AS total FROM water_logs '
+        'WHERE user_id = ?1 AND logged_on = ?2 AND deleted_at IS NULL',
+        variables: [Variable.withString(_userId), Variable.withString(isoDay(day))],
+        readsFrom: {_db.waterLogs},
+      )
+      .watchSingle()
+      .map((r) => (r.data['total'] as num).round());
 }
