@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'db/database.dart';
+import '../features/food/data/food_catalog_repository.dart';
 import '../features/food/data/food_diary_repository.dart';
 import '../features/food/data/water_repository.dart';
 import '../features/home/data/home_repository.dart';
@@ -20,6 +21,10 @@ final userIdProvider = Provider<String>((ref) => 'local-dev-user');
 final syncRequestProvider = Provider<void Function()>((ref) => () {});
 
 final foodDiaryRepositoryProvider = Provider((ref) => FoodDiaryRepository(
+    ref.watch(databaseProvider), ref.watch(userIdProvider),
+    onChanged: ref.watch(syncRequestProvider)));
+
+final foodCatalogRepositoryProvider = Provider((ref) => FoodCatalogRepository(
     ref.watch(databaseProvider), ref.watch(userIdProvider),
     onChanged: ref.watch(syncRequestProvider)));
 
