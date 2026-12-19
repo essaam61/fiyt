@@ -166,11 +166,8 @@ class _OnboardingAboutYouPageState extends State<OnboardingAboutYouPage> {
               child: ListView(
                 padding: const EdgeInsets.all(20),
                 children: [
-                  Text('Step 2 of 4',
+                  Text('Set up your profile',
                       style: text.bodySmall?.copyWith(color: AppColors.muted)),
-                  const SizedBox(height: 8),
-                  const LinearProgressIndicator(value: 0.5),
-                  const SizedBox(height: 16),
                   Text('About you', style: text.headlineSmall),
                   const SizedBox(height: 16),
                   Row(children: [

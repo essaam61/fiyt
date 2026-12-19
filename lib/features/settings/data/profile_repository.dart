@@ -18,6 +18,18 @@ class ProfileRepository {
     return row != null;
   }
 
+  /// Newest calorie target effective on [day], live (null when none was set).
+  Stream<int?> watchCalorieGoal(DateTime day) => _db
+      .customSelect(
+        'SELECT calories FROM targets WHERE user_id = ?1 AND deleted_at IS NULL '
+        'AND calories IS NOT NULL AND effective_from <= ?2 '
+        'ORDER BY effective_from DESC, updated_at DESC LIMIT 1',
+        variables: [Variable.withString(_userId), Variable.withString(isoDay(day))],
+        readsFrom: {_db.targets},
+      )
+      .watch()
+      .map((rows) => rows.isEmpty ? null : (rows.first.data['calories'] as num).round());
+
   /// Creates or replaces the profile. bmi/bmr/tdee come from computeEnergyProfile.
   Future<void> saveProfile({
     required double heightCm,

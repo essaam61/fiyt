@@ -1,17 +1,17 @@
 # fitness_app
 
-## Run the tests in the cloud (GitHub Actions)
-1. Create a private GitHub repo and upload everything in this folder (drag and drop works).
-   The workflow file must end up at `.github/workflows/ci.yml`.
-2. Open the repo's **Actions** tab. Every push runs: pub get, build_runner, analyze, test.
-3. Send the failing step's log back.
+## Cloud tests and web preview (GitHub Actions)
+Every push runs: pub get, build_runner, analyze, test. On the default branch it then
+builds the web app and publishes it to GitHub Pages.
 
-## Run interactively (GitHub Codespaces)
-Repo -> Code -> Codespaces -> Create. When it finishes:
+One-time setup: repo Settings -> Pages -> Source: **GitHub Actions**.
+The app opens at https://<your-account>.github.io/<repo-name>/
+(Pages for a private repo needs a paid GitHub plan; a public repo works on the free plan.)
+
+Without Supabase keys the app runs fully offline; data is stored in the browser (IndexedDB).
+New users see onboarding first, then Home.
+
+## Run locally
+    flutter pub get
+    dart run build_runner build
     flutter test
-For the UI in a browser:
-    flutter create . --platforms=web --project-name fitness_app
-    rm -f test/widget_test.dart
-    flutter run -d web-server --web-port 8080 --web-hostname 0.0.0.0
-Open the forwarded port 8080. Optional Supabase: add
-    --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
