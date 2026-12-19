@@ -75,12 +75,10 @@ void main() {
       final slots = await food.watchMealSlots().first;
       expect(slots.map((s) => s.name), ['Breakfast', 'Lunch', 'Dinner', 'Snack']);
 
-      await db.customStatement(
-          'INSERT INTO meal_slots (user_id, slot_no, name, created_at, updated_at, dirty) VALUES (?, ?, ?, ?, ?, 0)',
-          ['u1', 1, 'Pre-workout', ts, ts]);
-      await db.customStatement(
-          'INSERT INTO meal_slots (user_id, slot_no, name, created_at, updated_at, dirty) VALUES (?, ?, ?, ?, ?, 0)',
-          ['u1', 2, 'Post-workout', ts, ts]);
+      await db.into(db.mealSlots).insert(
+          MealSlotsCompanion.insert(userId: 'u1', slotNo: 1, name: 'Pre-workout'));
+      await db.into(db.mealSlots).insert(
+          MealSlotsCompanion.insert(userId: 'u1', slotNo: 2, name: 'Post-workout'));
       final custom = await food.watchMealSlots().first;
       expect(custom.map((s) => s.name), ['Pre-workout', 'Post-workout']);
     });

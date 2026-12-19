@@ -106,6 +106,7 @@ class SyncService {
   Future<void> _pull(SyncEntity e, SyncReport report) async {
     final columns = await _columns(e.table);
     final since = await _cursor(e.table);
+    final pulledBefore = report.pulled;
     String? newest = since;
     var offset = 0;
     while (true) {
@@ -127,6 +128,8 @@ class SyncService {
       offset += pageSize;
     }
     if (newest != null && newest != since) await _saveCursor(e.table, newest);
+    // Raw SQL does not tell Drift what changed, so tell live queries (the UI streams).
+    if (report.pulled > pulledBefore) _db.notifyUpdates({TableUpdate(e.table)});
   }
 
   Future<void> _applyRemote(

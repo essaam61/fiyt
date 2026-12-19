@@ -129,4 +129,17 @@ void main() {
     remote.userId = null;
     expect(sync.sync(), throwsStateError);
   });
+
+  test('pulling rows notifies live queries so the UI refreshes', () async {
+    final counts = <int>[];
+    final sub = db.select(db.sports).watch().listen((rows) => counts.add(rows.length));
+    await pumpEventQueue();
+    remote.tables['sports'] = [
+      {'id': 's1', 'name': 'Bodybuilding', 'created_at': t11, 'updated_at': t11, 'deleted_at': null},
+    ];
+    await sync.sync();
+    await pumpEventQueue();
+    expect(counts.last, 1);
+    await sub.cancel();
+  });
 }
